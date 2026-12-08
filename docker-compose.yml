@@ -43,3 +43,18 @@ services:
       KAFKA_NODE_ID: 3
       KAFKA_LISTENERS: INTERNAL://:19092,EXTERNAL://:9096,CONTROLLER://:9093
       KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-3:19092,EXTERNAL://localhost:9096
+  spark:
+    image: apache/spark:4.1.0
+    container_name: spark
+    profiles: ["spark"]
+    user: root
+    working_dir: /app
+    volumes:
+      - ./streaming:/app/streaming
+      - ./warehouse:/warehouse
+      - ./checkpoints:/checkpoints
+      - ./ivy-cache:/root/.ivy2
+    environment:
+      - HOME=/root
+    mem_limit: 2g
+    command: ["sleep", "infinity"]
