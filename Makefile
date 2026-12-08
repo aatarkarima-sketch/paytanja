@@ -29,3 +29,15 @@ clean:
 
 bronze-stop:
 	docker restart spark
+
+airflow-up:
+	docker compose --profile airflow up -d --build airflow
+
+airflow-pwd:
+	docker exec airflow cat /opt/airflow/standalone_admin_password.txt
+
+airflow-test:
+	docker exec airflow airflow dags test paytanja_daily $(JOUR)
+
+gold-show:
+	docker exec spark /opt/spark/bin/spark-submit --master local[1] --packages org.apache.iceberg:iceberg-spark-runtime-4.1_2.13:1.12.0 /app/batch/show.py

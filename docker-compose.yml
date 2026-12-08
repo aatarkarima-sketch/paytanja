@@ -54,7 +54,24 @@ services:
       - ./warehouse:/warehouse
       - ./checkpoints:/checkpoints
       - ./ivy-cache:/root/.ivy2
+      - ./batch:/app/batch
+     
     environment:
       - HOME=/root
     mem_limit: 2g
     command: ["sleep", "infinity"]
+  airflow:
+    build: ./airflow
+    container_name: airflow
+    profiles: ["airflow"]
+    ports: ["8080:8080"]
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    group_add:
+      - "1001"
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - /var/run/docker.sock:/var/run/docker.sock
+    mem_limit: 2g
+    command: standalone
+    
