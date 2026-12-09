@@ -9,7 +9,8 @@ VILLES = {
 }
 CARTES = [f"C{i:04d}" for i in range(500)]
 COMMERCANTS = [f"M{i:03d}" for i in range(100)]
-MOYENNE = {c: random.uniform(50, 300) for c in CARTES}
+_rng = random.Random(42)
+MOYENNE = {c: _rng.uniform(50, 300) for c in CARTES}
 CIBLE_TPS = 25
 
 producer = Producer({
