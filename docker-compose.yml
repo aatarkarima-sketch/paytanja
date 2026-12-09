@@ -44,7 +44,8 @@ services:
       KAFKA_LISTENERS: INTERNAL://:19092,EXTERNAL://:9096,CONTROLLER://:9093
       KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-3:19092,EXTERNAL://localhost:9096
   spark:
-    image: apache/spark:4.1.0
+    build: ./spark
+    image: paytanja-spark:4.1.0
     container_name: spark
     profiles: ["spark"]
     user: root
@@ -75,3 +76,21 @@ services:
     mem_limit: 2g
     command: standalone
     
+  cassandra-1:
+    image: cassandra:4.1
+    container_name: cassandra-1
+    profiles: ["cassandra"]
+    ports: ["9042:9042"]
+    environment:
+      CASSANDRA_CLUSTER_NAME: paytanja
+      CASSANDRA_DC: dc_tanger
+      CASSANDRA_RACK: rack1
+      CASSANDRA_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
+      MAX_HEAP_SIZE: 512M
+      HEAP_NEWSIZE: 128M
+    volumes:
+      - cassandra_data:/var/lib/cassandra
+    mem_limit: 1200m
+
+volumes:
+  cassandra_data:

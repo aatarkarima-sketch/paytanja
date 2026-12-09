@@ -147,4 +147,7 @@ q_sink = (al.writeStream.foreachBatch(vers_iceberg)
     .option("checkpointLocation", "/checkpoints/alertes_sink")
     .trigger(processingTime="20 seconds").start())
 
+from cassandra_sink import demarrer
+q_cassandra = demarrer(transactions())
+
 spark.streams.awaitAnyTermination()

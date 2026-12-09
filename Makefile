@@ -65,3 +65,23 @@ detection:
 	  if [ $$rc -eq 0 ] || [ $$rc -ge 128 ]; then break; fi; \
 	  echo ">>> arret anormal (code $$rc, essai $$i/6), relance dans 5 s"; docker restart spark >/dev/null; sleep 5; \
 	done
+
+CARTE ?= C0042
+
+cassandra-up:
+	docker compose --profile cassandra up -d cassandra-1
+	@echo "Attente de Cassandra (1 a 2 min)..."
+	@until docker exec cassandra-1 cqlsh -e "DESCRIBE KEYSPACES" >/dev/null 2>&1; do sleep 5; done
+	docker exec -i cassandra-1 cqlsh < cassandra/schema.cql
+
+cassandra-status:
+	docker exec cassandra-1 nodetool status
+
+cassandra-query:
+	docker exec cassandra-1 cqlsh -e "SELECT carte_id, event_time, tx_id, montant, ville FROM paytanja.transactions_par_carte WHERE carte_id = '$(CARTE)' LIMIT 20;"
+
+cassandra-count:
+	docker exec cassandra-1 cqlsh -e "SELECT carte_id, count(*) FROM paytanja.transactions_par_carte GROUP BY carte_id;" | sort -k3 -n | tail -5
+
+cassandra-sink:
+	docker exec spark /opt/spark/bin/spark-submit --master local[2] --driver-memory 500m --packages $(SPARK_PKGS) /app/streaming/cassandra_sink.py
