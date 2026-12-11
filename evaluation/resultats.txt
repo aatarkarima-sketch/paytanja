@@ -1,0 +1,50 @@
+================================================================================
+FENETRE : 2026-12-11 21:52:11 -> 2026-12-11 22:07:11 (UTC)
+Transactions dans Silver : 22473
++---------------+-----+
+|fraude_injectee|count|
++---------------+-----+
+|           NULL|20629|
+|montant_anormal|  181|
+|         rafale| 1663|
++---------------+-----+
+
+Alertes sans transaction dans Silver : 0  (doit etre 0, sinon Bronze/Silver pas a jour)
+
+PRECISION / RAPPEL PAR REGLE (regles deployees en streaming)
+regle            alertes     VP FP legit FP autre fraudes manquees precision  rappel      F1
+montant_anormal      167    167        0        0     181       14    100.0%   92.3%   96.0%
+rafale              9589   1663     7852       74    1663        0     17.3%  100.0%   29.6%
+
+VARIANTES MONTANT ANORMAL (rejeu sur Silver avec la table Gold actuelle)
+reference          seuil  alertes     VP  precision   rappel
+moyenne_montant        8      179    179     100.0%    98.9%
+moyenne_montant       10      167    167     100.0%    92.3%
+moyenne_montant       12      141    141     100.0%    77.9%
+mediane_montant        8      181    181     100.0%   100.0%
+mediane_montant       10      181    181     100.0%   100.0%
+mediane_montant       12      175    175     100.0%    96.7%
+
+FRAUDES DE MONTANT MANQUEES PAR LA REGLE DEPLOYEE (10 plus proches du seuil)
++--------+-------+---------------+---------------+---------+---------+
+|carte_id|montant|moyenne_montant|mediane_montant|x_moyenne|x_mediane|
++--------+-------+---------------+---------------+---------+---------+
+|C0276   |977.1  |135.82         |80.54          |7.2      |12.1     |
+|C0276   |1042.29|135.82         |80.54          |7.7      |12.9     |
+|C0245   |2856.08|326.81         |238.3          |8.7      |12.0     |
+|C0482   |1665.64|188.51         |140.31         |8.8      |11.9     |
+|C0194   |2647.52|294.34         |149.48         |9.0      |17.7     |
+|C0173   |3032.9 |331.74         |246.06         |9.1      |12.3     |
+|C0205   |1243.86|137.33         |102.76         |9.1      |12.1     |
+|C0382   |1572.42|170.52         |123.16         |9.2      |12.8     |
+|C0084   |1880.26|200.97         |157.24         |9.4      |12.0     |
+|C0052   |1406.23|148.07         |117.92         |9.5      |11.9     |
++--------+-------+---------------+---------------+---------+---------+
+only showing top 10 rows
+VARIANTES RAFALE (rejeu batch sur Silver)
+fenetre      plus de  alertes     VP  precision   rappel
+1 minute           5     9316   1663      17.9%   100.0%
+1 minute           8     3113   1655      53.2%    99.5%
+10 seconds         5     1843   1663      90.2%   100.0%
+10 seconds         3     2472   1663      67.3%   100.0%
+================================================================================

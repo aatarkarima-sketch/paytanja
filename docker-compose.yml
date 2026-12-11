@@ -56,6 +56,7 @@ services:
       - ./checkpoints:/checkpoints
       - ./ivy-cache:/root/.ivy2
       - ./batch:/app/batch
+      - ./evaluation:/app/evaluation
      
     environment:
       - HOME=/root

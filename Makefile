@@ -85,3 +85,32 @@ cassandra-count:
 
 cassandra-sink:
 	docker exec spark /opt/spark/bin/spark-submit --master local[2] --driver-memory 500m --packages $(SPARK_PKGS) /app/streaming/cassandra_sink.py
+
+.PHONY: eval-debut eval-fin silver evaluer
+
+eval-debut:
+	@date -u '+%F %T' > evaluation/fenetre_debut.txt
+	@echo "debut = $$(cat evaluation/fenetre_debut.txt) UTC"
+
+eval-fin:
+	@date -u '+%F %T' > evaluation/fenetre_fin.txt
+	@echo "fin = $$(cat evaluation/fenetre_fin.txt) UTC"
+
+silver:
+	docker exec spark /opt/spark/bin/spark-submit --master local[1] --packages org.apache.iceberg:iceberg-spark-runtime-4.1_2.13:1.12.0 /app/batch/bronze_to_silver.py $(JOUR)
+
+evaluer:
+	@docker exec spark /opt/spark/bin/spark-submit --master local[1] --packages org.apache.iceberg:iceberg-spark-runtime-4.1_2.13:1.12.0 /app/evaluation/precision_rappel.py "$$(cat evaluation/fenetre_debut.txt)" "$$(cat evaluation/fenetre_fin.txt)"
+
+MIN ?= 15
+
+eval-fenetre:
+	@date -u '+%F %T' > evaluation/fenetre_debut.txt
+	@echo "debut = $$(cat evaluation/fenetre_debut.txt) UTC, duree $(MIN) min"
+	@for i in $$(seq $(MIN) -1 1); do echo "  il reste $$i min"; sleep 60; done
+	@date -u '+%F %T' > evaluation/fenetre_fin.txt
+	@echo "fin = $$(cat evaluation/fenetre_fin.txt) UTC"
+
+detection-reset:
+	docker run --rm -v "$$(pwd)":/work alpine sh -c "rm -rf /work/checkpoints/det_montant /work/checkpoints/det_rafale /work/checkpoints/alertes_sink /work/checkpoints/cassandra"
+	docker restart spark
